@@ -1,0 +1,6 @@
+16:06:33 START 2100 MHz 920 mV (4 min)
+16:10:38 RESULT 2100 MHz 920 mV : errors=0 rc=0  Tmax=75C  Pmax=126W  fan_avg=78%  10.62TFLOPS
+16:10:58 START 2100 MHz 910 mV (4 min)
+16:29:26 START 2150 MHz 960 mV (10 min)
+16:39:30 RESULT 2150 MHz 960 mV : errors=0 rc=0  Tmax=79C  Pmax=137W  fan_avg=98%  10.87TFLOPS
+16:39:50 DONE
