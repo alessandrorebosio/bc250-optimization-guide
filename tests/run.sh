@@ -80,6 +80,10 @@ off=""; for n in 3 7 11 15; do [ "$(cat "$SYS/cpu$n/online")" = 0 ] && off="$off
 echo 'ALLOWED_CORES="7"' > "$CPU_CONF"
 "$ROOT/scripts/cpu-guard.sh" >/dev/null
 [ "$(cat "$SYS/cpu7/online")" = 1 ] && [ "$(cat "$SYS/cpu3/online")" = 0 ] && ok "ALLOWED_CORES=7 brings core 7 back, keeps 3 off" || bad "ALLOWED_CORES"
+echo 'ALLOWED_CORES="3 7"' > "$CPU_CONF"
+"$ROOT/scripts/cpu-guard.sh" >/dev/null
+on=0; for n in 3 7 11 15; do [ "$(cat "$SYS/cpu$n/online")" = 1 ] && on=$((on + 1)); done
+[ "$on" = 4 ] && ok "ALLOWED_CORES=\"3 7\" keeps all 8 cores (16 threads) online" || bad "ALLOWED_CORES 3 7"
 unset CPU_SYSFS CPU_MAP CPU_CONF
 
 echo "cpu-autounlock.sh"
