@@ -86,6 +86,17 @@ on=0; for n in 3 7 11 15; do [ "$(cat "$SYS/cpu$n/online")" = 1 ] && on=$((on + 
 [ "$on" = 4 ] && ok "ALLOWED_CORES=\"3 7\" keeps all 8 cores (16 threads) online" || bad "ALLOWED_CORES 3 7"
 unset CPU_SYSFS CPU_MAP CPU_CONF
 
+echo "cpu-status.sh"
+echo 'ALLOWED_CORES="7"' > "$WORK/st.conf"
+cp /dev/null "$WORK/st.map"; for n in 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do echo "$n $(( n % 8 ))" >> "$WORK/st.map"; done
+for n in 3 11; do echo 0 > "$SYS/cpu$n/online" 2>/dev/null; done
+printf '10:00:00 START core=3 cpu=3,11 10min\n10:11:00 START core=7 cpu=7,15 10min\n10:21:00 RESULT core=7 rc=0 error_lines=0 mce=0 temp=60C\n' > "$WORK/st.log"
+out=$(CPU_SYSFS="$SYS" CPU_MAP="$WORK/st.map" CPU_CONF="$WORK/st.conf" TEST_LOG="$WORK/st.log" "$ROOT/scripts/cpu-status.sh" 2>&1)
+echo "$out" | grep -E '^3 +3,11 +unlocked \(not allowed\) +OFF +started, no result' >/dev/null && ok "core 3 reported OFF, not allowed, test never finished" || bad "status core 3: $out"
+echo "$out" | grep -E '^7 +7,15 +unlocked \(allowed\) +ON +core=7 rc=0' >/dev/null && ok "core 7 reported ON, allowed, with its test result" || bad "status core 7"
+echo "$out" | grep -qE '^1 +1,9 +factory +ON' && ok "factory core listed as ON" || bad "status factory core"
+echo "$out" | grep -q '7 cores / 14 threads online' && ok "summary counts cores and threads" || bad "status summary"
+
 echo "cpu-autounlock.sh"
 SYS=$WORK/au; mkdir -p "$SYS"; for n in 0 1 2 3 4 5 6 7 8 9 10 11; do mkdir -p "$SYS/cpu$n"; done   # 12 threads = locked
 export CPU_SYSFS=$SYS STATE_FILE=$WORK/attempt REBOOT_CMD="touch $WORK/rebooted" UNLOCK_CMD="touch $WORK/unlocked"
