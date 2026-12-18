@@ -79,6 +79,7 @@ Then follow [chapter 1](docs/01-prerequisites.md).
 | [`cpu-guard.sh`](scripts/cpu-guard.sh) | At boot, switches off the unlocked cores that are not verified |
 | [`cpu-autounlock.sh`](scripts/cpu-autounlock.sh) | At power-on, unlocks the cores and reboots once (loop-safe) |
 | [`cpu-core-test.sh`](scripts/cpu-core-test.sh) | Stress-tests a single core with result verification |
+| [`cpu-status.sh`](scripts/cpu-status.sh) | Shows which cores/threads are on or off, which are the unlocked ones, last test result |
 | [`fan-curve.sh`](scripts/fan-curve.sh) | GUI-less fan curve; *alternative* to CoolerControl |
 | [`install-cu-manager.sh`](scripts/install-cu-manager.sh) | Downloads the third-party CU manager at a pinned commit, verifies its SHA-256 |
 

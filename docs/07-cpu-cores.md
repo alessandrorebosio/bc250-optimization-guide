@@ -4,11 +4,15 @@ The chip has 8 cores (2 groups of 4), 6 of which are active from the factory (SM
 
 The unlock is **volatile**: it takes effect on the next reboot and is lost when power is removed.
 
+> [!TIP]
+> **Want all 8 cores, or no double boot?** A modded BIOS ([RescueMei/BC250-DXEv3-BIOSMOD](https://github.com/RescueMei/BC250-DXEv3-BIOSMOD)) does the unlock before Linux and lets you pick cores from a BIOS menu. It is arguably the cleaner route, but it needs a BIOS flash and was **not tried on the tested board**. Details in [Option B](#option-b-modded-bios). Either way, use the test procedure below first to learn which cores are healthy.
+
 ## Testing procedure
 
 ```bash
 sudo install -m755 scripts/cpu-guard.sh /usr/local/bin/bc250-cpu-guard
 sudo install -m755 scripts/cpu-core-test.sh /usr/local/bin/bc250-cpu-test
+sudo install -m755 scripts/cpu-status.sh /usr/local/bin/bc250-cpu-status
 sudo cp systemd/bc250-cpu-guard.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable bc250-cpu-guard
 
@@ -18,7 +22,11 @@ cat /sys/devices/system/cpu/offline             # 6-7,14-15
 
 sudo bc250-cpu-test 3 10     # core 3 alone, 10 minutes
 sudo bc250-cpu-test 7 10     # core 7 alone
+
+sudo bc250-cpu-status        # which cores are ON/OFF, which are the unlocked ones, last test result
 ```
+
+`bc250-cpu-status` shows, per core, its threads, whether it is ON/OFF, whether it is one of the two unlocked cores (3 and 7) and whether you allowed it, plus the last result from the test log. A core that shows `started, no result (crash?)` crashed the system during its test.
 
 If the system crashes, remove power for 10 s: you are back to 6 cores and the core under test is defective.
 
