@@ -1,0 +1,13 @@
+[Unit]
+Description=BC-250 switch off unlocked CPU cores that are not verified
+DefaultDependencies=no
+After=systemd-modules-load.service
+Before=sysinit.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bc250-cpu-guard
+RemainAfterExit=yes
+
+[Install]
+WantedBy=sysinit.target

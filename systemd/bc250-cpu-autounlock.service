@@ -1,0 +1,15 @@
+[Unit]
+Description=BC-250 automatic CPU core unlock at power-on
+# Must run BEFORE the graphical session (Steam/gamescope) so the one-time
+# reboot is immediate and clean.
+After=cyan-skillfish-governor-smu.service bc250-cu-live-manager.service
+Wants=cyan-skillfish-governor-smu.service
+Before=display-manager.service plasmalogin.service graphical.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/bc250-cpu-autounlock
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
