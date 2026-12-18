@@ -30,7 +30,7 @@ Follow the chapters in order; each one is self-contained and ends with a verific
 | 4 | [Kernel options](docs/04-kernel-options.md) | GPU memory, mitigations, quiet boot |
 | 5 | [GPU undervolt & overclock](docs/05-gpu-tuning.md) | Voltage/frequency curve, test results, final values |
 | 6 | [Fans](docs/06-fans.md) | NCT6687 driver, CoolerControl curve |
-| 7 | [CPU cores](docs/07-cpu-cores.md) | Unlock to 7 cores, core guard, double boot |
+| 7 | [CPU cores](docs/07-cpu-cores.md) | Unlock 7 or all 8 cores, core guard, double boot, modded-BIOS option |
 | 8 | [Gaming setup](docs/08-gaming.md) | MangoHud, Proton-GE, Decky, Chromium |
 | 9 | [Thermal paste & pads](docs/09-thermal.md) | Repaste notes |
 | – | [Testing methodology & results](docs/testing.md) | What was tested, how, and what the offline test-suite covers |
