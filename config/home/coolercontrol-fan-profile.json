@@ -1,0 +1,41 @@
+{
+  "name": "BC250 GPU",
+  "function_uid": "0",
+  "p_type": "Graph",
+  "speed_profile": [
+    [
+      30.0,
+      30
+    ],
+    [
+      52.0,
+      30
+    ],
+    [
+      62.0,
+      50
+    ],
+    [
+      68.0,
+      70
+    ],
+    [
+      73.0,
+      90
+    ],
+    [
+      76.0,
+      100
+    ],
+    [
+      100.0,
+      100
+    ]
+  ],
+  "temp_source": {
+    "temp_name": "temp1",
+    "device_uid": "<UID of the amdgpu GPU device in CoolerControl>"
+  },
+  "temp_min": null,
+  "temp_max": null
+}
