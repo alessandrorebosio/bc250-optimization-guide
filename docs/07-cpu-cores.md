@@ -1,0 +1,58 @@
+# 7. CPU cores: unlocking 7 cores
+
+The chip has 8 cores (2 groups of 4), 6 of which are active from the factory (SMU mask `0x77`). The unlock sets the mask to `0xFF`, but **the unlocked cores can be defective**: on the tested board **core 3 crashes the system after ~30 s**, while **core 7 is stable**.
+
+The unlock is **volatile**: it takes effect on the next reboot and is lost when power is removed.
+
+## Testing procedure
+
+```bash
+sudo install -m755 scripts/cpu-guard.sh /usr/local/bin/bc250-cpu-guard
+sudo install -m755 scripts/cpu-core-test.sh /usr/local/bin/bc250-cpu-test
+sudo cp systemd/bc250-cpu-guard.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable bc250-cpu-guard
+
+sudo bc250-cu-live-manager --yes cpu-unlock     # then REBOOT (do not power off)
+# at boot the guard switches off cores 3 and 7 (core_id); check:
+cat /sys/devices/system/cpu/offline             # 6-7,14-15
+
+sudo bc250-cpu-test 3 10     # core 3 alone, 10 minutes
+sudo bc250-cpu-test 7 10     # core 7 alone
+```
+
+If the system crashes, remove power for 10 s: you are back to 6 cores and the core under test is defective.
+
+`bc250-cpu-test` appends a summary line to `~/bc250-tools/cpu-test.log`. Its `error_lines` and `mce` fields are raw `grep` match counts, **not a verdict**: read them with the exit code and the raw stress-ng output in `/tmp/cputest.out` (see [testing](testing.md)).
+
+## Making the good cores permanent
+
+```bash
+echo 'ALLOWED_CORES="7"' | sudo tee /etc/bc250-cpu.conf      # cores to keep on
+sudo install -m755 scripts/cpu-autounlock.sh /usr/local/bin/bc250-cpu-autounlock
+sudo cp systemd/bc250-cpu-autounlock.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable bc250-cpu-autounlock
+```
+
+At power-on the board **reboots once by itself** (+~10 s) to apply the unlock. If the unlock fails, it does not retry and boots with 6 cores: no endless reboots (this is covered by the offline tests).
+
+> [!IMPORTANT]
+> The service must run **before the graphical session** (`Before=display-manager.service plasmalogin.service graphical.target`). The first version started while Steam was starting: shutdown waited 60 s for Steam to close and **the cores did not appear after the reboot**. With the right ordering the reboot takes ~2 s and the unlock holds.
+
+To go back to 6 cores: `sudo systemctl disable bc250-cpu-autounlock`, then remove power.
+
+## The double boot
+
+With the cores unlocked you see the BIOS and the boot menu **twice** on every cold start: the first boot writes the unlock, the second starts with the cores active. **This cannot be avoided from Linux**, because the firmware counts cores before the OS runs. Options:
+
+- **Shorten it:** hide the systemd-boot menu (`timeout 0` in `/boot/loader/loader.conf`; hold Space at boot to show it).
+- **Modified BIOS [RescueMei BC250-DXEv3-BIOSMOD](https://github.com/RescueMei/BC250-DXEv3-BIOSMOD)** (for P3.00 "chipset menu"): does the unlock inside the BIOS, before Linux. A reset still happens, but inside the BIOS and much faster. It needs a BIOS flash: have an **SPI programmer** and a backup ready. Per its documentation an odd number of cores per CCX is not allowed (6 or 8: the 7th core works here only because Linux switches core 3 off) and with 8 cores you need OS-side ACPI fixes ([e-tho/bc250-acpi-fix](https://github.com/e-tho/bc250-acpi-fix)). **Not tried on this board.**
+- **Stay at 6 cores:** single boot, about -16 % CPU (often unnoticeable in games).
+
+## Full-load test (CPU 7 cores + GPU)
+
+- **10 minutes:** no failures reported by the stress tests and no shutdowns; GPU 82-84 °C, CPU 94 °C, 140-157 W.
+- **30 minutes:** no errors from the CPU (stress-ng) or the GPU (117,222 verified computations), no GPU reset or hardware error in the logs. CPU pinned at **94-95 °C** (at its thermal limit, self-regulating), GPU 79-85 °C, fans at 100 % for the whole test.
+
+This is the worst case (everything at 100 % together): in games the CPU works far less. Watch temperatures with MangoHud; if the CPU stays above 90 °C or the GPU above 83 °C in games, the best fix is stronger fans (2000-2500 RPM).
+
+Next: [8. Gaming setup](08-gaming.md)
