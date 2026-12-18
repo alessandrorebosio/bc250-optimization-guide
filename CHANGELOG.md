@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `cpu-status.sh` to list core/thread state, the unlocked cores and their last test result.
+- Highlight the modded-BIOS route in chapter 7.
 - Document unlocking all 8 cores (`ALLOWED_CORES="3 7"`) and the modded-BIOS option with its CCX rules; add a test for the 8-core case.
 
 ## 1.0.0 - 2026-12-18
