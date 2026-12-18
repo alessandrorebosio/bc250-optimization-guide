@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Document unlocking all 8 cores (`ALLOWED_CORES="3 7"`) and the modded-BIOS option with its CCX rules; add a test for the 8-core case.
+
 ## 1.0.0 - 2026-12-18
 
 First public release of the guide as a repository.
